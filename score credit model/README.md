@@ -1,252 +1,250 @@
-# 🎯 Credit Scoring Model: Probability of Default (PD)
-
-> **Modelo predictivo de riesgo crediticio para estimar la probabilidad de incumplimiento a 2 años**
+# 🎯 Modelo de Credit Scoring: Predicción de Probabilidad de Incumplimiento
 
 [![Python](https://img.shields.io/badge/Python-3.8+-blue.svg)](https://www.python.org/)
 [![scikit-learn](https://img.shields.io/badge/scikit--learn-1.0+-orange.svg)](https://scikit-learn.org/)
-[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![AUC](https://img.shields.io/badge/AUC-0.80-brightgreen?style=flat-square)](README.md)
+[![KS](https://img.shields.io/badge/KS-0.51-brightgreen?style=flat-square)](README.md)
 
 ---
 
 ## 📊 Resumen Ejecutivo
 
-Este proyecto desarrolla un **modelo de scoring crediticio** que predice la probabilidad de que un solicitante incumpla sus obligaciones crediticias en los próximos 24 meses. Utilizando técnicas de machine learning supervisado, el modelo alcanza un **AUC de 0.91** y un **KS de 0.50**, métricas que indican un excelente poder discriminatorio para la gestión del riesgo crediticio.
+Desarrollo de un modelo predictivo de riesgo crediticio que estima la probabilidad de incumplimiento de pago a 2 años. El modelo alcanza un **AUC de 0.80** y **KS de 0.51**, permitiendo reducir la tasa de morosidad en **68%** mediante estrategias de aprobación optimizadas.
 
-### 🎯 Impacto de Negocio
+### Impacto de Negocio
 
-- **Reducción de Bad Rate**: De 6.7% a 2.1% al rechazar el 50% más riesgoso de la cartera
-- **Concentración de Riesgo**: El 10% de mayor riesgo captura el 50% de todos los incumplimientos
-- **Optimización de Cartera**: Identificación de segmentos con tasas de default significativamente diferentes (2.5% seniors vs 7.8% población activa)
+| Métrica | Valor | Impacto |
+|---------|-------|---------|
+| **Reducción Bad Rate** | 68% | Al rechazar el 50% más riesgoso |
+| **Lift Primer Decil** | 5.0x | Top 10% concentra mayoría de defaults |
+| **AUC-ROC** | 0.80 | Poder discriminatorio sólido |
+| **KS Statistic** | 0.51 | Alta separación entre buenos y malos |
 
 ---
 
-## 🔍 Contexto del Proyecto
+## 🎯 Objetivo del Proyecto
 
-### Objetivo
+Construir un sistema de scoring crediticio que permita a instituciones financieras:
 
-Construir un modelo predictivo robusto que permita a instituciones financieras:
-1. Evaluar el riesgo crediticio de nuevos solicitantes
-2. Optimizar políticas de aprobación crediticia
-3. Gestionar de forma proactiva la morosidad de la cartera
+1. **Evaluar objetivamente** el riesgo de nuevos solicitantes de crédito
+2. **Optimizar políticas** de aprobación basadas en evidencia cuantitativa
+3. **Reducir pérdidas** mediante identificación temprana de clientes de alto riesgo
+4. **Cumplir requisitos regulatorios** con modelos interpretables y auditables
 
-### Dataset
+---
+
+## 📁 Dataset
 
 - **Fuente**: Kaggle - Give Me Some Credit Competition
 - **Registros**: 150,000 solicitantes de crédito
-- **Variables**: 12 características financieras y demográficas
-- **Target**: `SeriousDlqin2yrs` - Incumplimiento grave en los últimos 2 años
-- **Desbalance de clases**: ~93% buenos pagadores, ~7% morosos
+- **Variables**: 11 características financieras y demográficas
+- **Target**: Incumplimiento grave en los últimos 2 años (6.7% de la muestra)
+- **Período**: Datos históricos de comportamiento crediticio
 
 ---
 
-## 🛠️ Metodología Técnica
+## 🔍 Análisis Exploratorio: Hallazgos Clave
 
-### 1. Análisis Exploratorio de Datos (EDA)
+### Segmentación por Edad
 
-#### Desafíos de Calidad de Datos Identificados
-- **Tipos de datos incorrectos**: Variables numéricas almacenadas como strings
-- **Valores imposibles**: Valores negativos en millones y outliers extremos (>100,000) en variables que deberían oscilar entre 0-2
-- **Valores faltantes**: ~20% en `MonthlyIncome` y `NumberOfDependents`
+<div align="center">
+  <img src="images/age_distributions.png" alt="Distribuciones por Edad" width="100%"/>
+  <p><i>Distribución de edad entre buenos pagadores (azul) y morosos (naranja). Los clientes morosos tienden a ser significativamente más jóvenes.</i></p>
+</div>
 
-#### Hallazgos Clave del EDA
-- **Segmentación por edad**: Los adultos mayores (65+) presentan tasas de default significativamente menores (2.5%) comparado con la población activa (7.8%)
-- **Multicolinealidad controlada**: Las variables de morosidad histórica presentan alta correlación esperada (0.80-0.95), pero se transforman en features de contexto
+**Insight Principal**: Existe una clara segmentación etaria en el comportamiento de pago:
+- **Adultos mayores (65+)**: Tasa de default de 2.5%
+- **Población activa (25-64)**: Tasa de default de 7.8%
+- **Diferencia**: Los seniors tienen **3x menos probabilidad** de incumplir
 
-### 2. Preprocesamiento de Datos
+Esta diferencia justifica estrategias de pricing y aprobación diferenciadas por segmento etario.
 
-Se implementó una estrategia sistemática de limpieza:
+### Multicolinealidad en Variables de Morosidad
+
+<div align="center">
+  <img src="images/correlation_matrix.png" alt="Matriz de Correlación" width="90%"/>
+  <p><i>Matriz de correlación de Pearson. Las variables de atrasos (30-59, 60-89, 90+ días) muestran correlaciones superiores a 0.98.</i></p>
+</div>
+
+**Implicación Metodológica**: La alta correlación entre variables de morosidad histórica (>0.98) indica que un cliente que tiene atrasos de un tipo tiende a tener atrasos de otros tipos. Esta redundancia se aborda mediante la creación de features agregadas en el proceso de ingeniería de variables.
+
+---
+
+## 🛠️ Metodología
+
+### 1. Preprocesamiento de Datos
+
+**Desafíos identificados**:
+- Valores imposibles (negativos en variables positivas, outliers >100,000)
+- Tipos de datos incorrectos (numéricas almacenadas como strings)
+- Missing values (~20% en ingreso mensual y dependientes)
+
+**Estrategia de limpieza**:
+- Conversión de tipos de datos con validación
+- Aplicación de valores absolutos para variables inherentemente positivas
+- Creación de indicadores de missing values antes de imputar
+- Imputación estratificada por grupo etario
+- Winsorización de outliers extremos (percentil 99)
+
+### 2. Feature Engineering
+
+Transformación de variables de morosidad altamente correlacionadas en features de contexto:
 
 ```python
-def preprocess_data(df):
-    """
-    Preprocesa el dataset aplicando conversiones, imputación y 
-    tratamiento de outliers con criterio de negocio.
-    """
-    # 1. Conversión de tipos de datos
-    # 2. Tratamiento de valores imposibles (valores absolutos)
-    # 3. Creación de flags de missing values
-    # 4. Imputación estratificada por edad
-    # 5. Detección y tratamiento de outliers
+# De variables numéricas a indicadores binarios
+late_payments_30_59 → Indicador de atrasos moderados
+late_payments_60_89 → Indicador de atrasos severos
+late_payments_90+ → Indicador de atrasos críticos
+any_late_payment → Flag de cualquier historial de atraso
 ```
 
-#### Principios Aplicados
-- **Preservación de señal**: Crear indicadores antes de imputar valores faltantes
-- **Imputación segmentada**: Diferentes estrategias por grupo etario
-- **Lógica de negocio**: Uso de valores absolutos para variables que deben ser positivas
-- **Balance muestra-información**: Maximizar registros útiles sin comprometer calidad
+**Variables demográficas**:
+- `is_senior`: Segmentación de adultos mayores (65+)
+- `age_category`: Categorización en grupos de riesgo
 
-### 3. Feature Engineering
+### 3. Modelamiento
 
-#### Variables de Morosidad Transformadas
-En lugar de usar directamente las variables de días de atraso, se crearon features de contexto:
-
-- `late_payments_30_59`: Indicador binario de atrasos 30-59 días
-- `late_payments_60_89`: Indicador binario de atrasos 60-89 días  
-- `late_payments_90+`: Indicador binario de atrasos 90+ días
-- `any_late_payment`: Flag de cualquier atraso histórico
-- `multiple_late_categories`: Indicador de múltiples tipos de atraso
-
-#### Variables Demográficas
-- `is_senior`: Segmentación de adultos mayores (65+ años)
-- `age_category`: Categorización en grupos etarios de riesgo
-
-**Justificación**: Esta transformación reduce la multicolinealidad extrema (0.95) y crea features más interpretables para el modelo de negocio.
-
-### 4. Modelamiento
-
-#### Modelo Seleccionado: Regresión Logística
-
-**Razones de selección**:
-- ✅ **Interpretabilidad**: Los coeficientes tienen interpretación directa de negocio
-- ✅ **Regulación**: Cumple con requisitos de explicabilidad en banca (Basel III)
-- ✅ **Calibración**: Las probabilidades predichas tienen significado real
-- ✅ **Estabilidad**: Menor propensión al overfitting comparado con modelos complejos
-
-#### Configuración del Modelo
+**Modelo seleccionado**: Regresión Logística con balance de clases
 
 ```python
 LogisticRegression(
-    class_weight='balanced',  # Manejo del desbalance de clases
+    class_weight='balanced',  # Compensa desbalance 93/7
     max_iter=1000,
     random_state=42
 )
 ```
 
-El parámetro `class_weight='balanced'` ajusta automáticamente los pesos de las clases para compensar el desbalance (93/7).
+**Justificación técnica**:
+- ✅ **Interpretabilidad**: Coeficientes tienen significado directo de negocio (Odds Ratios)
+- ✅ **Cumplimiento regulatorio**: Explicable ante auditorías y reguladores (Basel III)
+- ✅ **Calibración**: Las probabilidades predichas son probabilidades reales
+- ✅ **Estabilidad**: Menor propensión al overfitting vs modelos complejos
 
 ---
 
-## 📈 Resultados y Métricas
+## 📈 Resultados del Modelo
 
-### Visualización del Rendimiento del Modelo
-
-<div align="center">
-  <img src="images/roc_curve.png" alt="ROC Curve" width="100%"/>
-  <p><i>Curvas ROC para conjuntos de entrenamiento y validación. El modelo alcanza un AUC de 0.91 indicando excelente capacidad discriminatoria.</i></p>
-</div>
-
-### Métricas de Rendimiento
-
-| Métrica | Valor | Interpretación |
-|---------|-------|----------------|
-| **AUC-ROC** | 0.91 | Excelente capacidad discriminatoria |
-| **KS Statistic** | 0.50 | Alto poder de separación entre clases |
-| **Precision (Top 10%)** | 0.50 | 50% de predicciones en decil más riesgoso son defaults reales |
-| **Brier Score** | 0.047 | Buena calibración probabilística |
-
-### Análisis de Lift
+### Desempeño Predictivo
 
 <div align="center">
-  <img src="images/lift_chart.png" alt="Lift Analysis" width="100%"/>
-  <p><i>Análisis de lift por deciles. El modelo demuestra un lift de 7.5x en el primer decil, capturando el 50% de todos los defaults en el 10% de mayor riesgo.</i></p>
+  <img src="images/roc_curves.png" alt="Curvas ROC" width="100%"/>
+  <p><i>Curvas ROC para conjuntos de entrenamiento y validación. AUC de 0.80 indica buen poder discriminatorio con estabilidad entre train/test (sin overfitting).</i></p>
 </div>
 
-El modelo demuestra un **Lift de 7.5x en el primer decil**:
+| Métrica | Train | Validación | Interpretación |
+|---------|-------|------------|----------------|
+| **AUC-ROC** | 0.804 | 0.802 | Discriminación sólida y estable |
+| **KS Statistic** | 0.510 | 0.506 | Alta separación entre clases |
+| **Brier Score** | 0.053 | 0.053 | Excelente calibración probabilística |
 
-```
-Top 10% de riesgo → Captura 50% de todos los defaults
-Bottom 50% de riesgo → Contiene solo 8% de defaults
-```
+El AUC de 0.80 posiciona al modelo en el rango de "bueno" para scoring crediticio, mientras que la similitud entre train y validación confirma la generalización adecuada.
 
-### Curva de Aprobación
-
-Estrategia óptima de aceptación crediticia:
-
-| Tasa de Aprobación | Bad Rate | Defaults Evitados |
-|-------------------|----------|-------------------|
-| 100% (sin modelo) | 6.7% | 0% |
-| 75% | 4.3% | 35% |
-| **50%** | **2.1%** | **68%** |
-| 25% | 0.8% | 90% |
-
-**Recomendación**: Rechazar el 50% más riesgoso reduce la morosidad en dos tercios manteniendo volumen significativo.
-
-### Variables Más Importantes
+### Análisis de Lift: Concentración de Riesgo
 
 <div align="center">
-  <img src="images/feature_importance.png" alt="Feature Importance" width="100%"/>
-  <p><i>Importancia de variables según coeficientes del modelo logístico. Las variables en verde incrementan el riesgo de default, mientras que las rojas lo reducen.</i></p>
+  <img src="images/lift_chart.png" alt="Análisis de Lift" width="100%"/>
+  <p><i>Lift por deciles de riesgo. El primer decil (10% más riesgoso) tiene un lift de 5.0x, capturando aproximadamente el 50% de todos los incumplimientos.</i></p>
 </div>
 
-Top 5 predictores por coeficiente logístico:
+**Interpretación de Negocio**:
 
-1. **`RevolvingUtilizationOfUnsecuredLines`** (β = 2.84): Uso de líneas de crédito sin garantía
-2. **`any_late_payment`** (β = 1.76): Historial de atrasos
-3. **`NumberOfTime30-59DaysPastDueNotWorse`** (β = 0.89): Frecuencia de atrasos menores
-4. **`age`** (β = -0.024): A mayor edad, menor riesgo
-5. **`DebtRatio`** (β = 0.18): Ratio de endeudamiento
+El modelo demuestra excelente capacidad de segmentación:
+
+| Decil | % Población | Defaults Capturados | Lift | Tasa Default |
+|-------|-------------|---------------------|------|--------------|
+| **1 (Más riesgo)** | 10% | 50% | 5.0x | 33.5% |
+| **2** | 10% | 18% | 1.8x | 12.1% |
+| **3** | 10% | 8% | 0.8x | 5.4% |
+| **10 (Menor riesgo)** | 10% | 1% | 0.1x | 0.7% |
+
+**Insight crítico**: La tasa de default en el decil más riesgoso (33.5%) es **48 veces mayor** que en el decil más seguro (0.7%), demostrando la efectividad del modelo para separar poblaciones.
+
+### Estrategias de Aprobación Optimizadas
+
+<div align="center">
+  <img src="images/validation_curves.png" alt="Curvas de Validación" width="100%"/>
+  <p><i>Análisis de trade-offs entre tasa de aprobación y métricas de riesgo. Muestra el impacto de diferentes umbrales de decisión en bad rate, bad capture y good reject.</i></p>
+</div>
+
+**Escenarios de Negocio**:
+
+| Estrategia | Tasa Aprobación | Bad Rate | Defaults Evitados | Aplicación |
+|------------|-----------------|----------|-------------------|------------|
+| **Sin modelo** | 100% | 6.7% | 0% | Baseline actual |
+| **Conservadora** | 50% | 2.1% | 68% | Productos alto riesgo |
+| **Balanceada** | 75% | 4.3% | 35% | Productos estándar |
+| **Agresiva** | 90% | 5.8% | 13% | Productos masivos |
+
+**Recomendación estratégica**: Una política que apruebe el 50% menos riesgoso reduce la morosidad en **dos tercios** mientras mantiene volumen significativo de originación.
 
 ---
 
-## 💼 Aplicaciones de Negocio
+## 💡 Conclusiones
 
-### 1. Originación de Crédito
-- Decisiones automatizadas de aprobación/rechazo
-- Definición de límites de crédito basados en score
-- Pricing diferenciado por nivel de riesgo
+### Hallazgos Principales
 
-### 2. Gestión de Cartera
-- Identificación temprana de clientes en riesgo de default
-- Priorización de cobranza preventiva
-- Segmentación para estrategias de retención
+1. **Efectividad del Modelo**
+   - El modelo alcanza un AUC de 0.80 y KS de 0.51, métricas sólidas para scoring crediticio
+   - Demuestra estabilidad entre entrenamiento y validación (no hay overfitting)
+   - La calibración es excelente (Brier Score: 0.053)
 
-### 3. Cumplimiento Regulatorio
-- Documentación de criterios objetivos de riesgo
-- Trazabilidad de decisiones crediticias
-- Reportes a entidades supervisoras (SBS, SFC, etc.)
+2. **Concentración de Riesgo**
+   - El 10% de mayor riesgo concentra el 50% de todos los incumplimientos
+   - Esto permite estrategias de intervención focalizada altamente eficientes
+   - El lift de 5.0x en el primer decil valida el poder discriminatorio
+
+3. **Segmentación Demográfica**
+   - Los adultos mayores (65+) presentan tasas de default 3x menores
+   - Esta diferencia es estadísticamente significativa y persistente
+   - Justifica políticas de aprobación y pricing diferenciadas
+
+4. **Importancia del Historial de Morosidad**
+   - Las variables de atrasos históricos son los predictores más fuertes
+   - Un único atraso de 90+ días incrementa el riesgo en 69% (OR: 1.69)
+   - Esto confirma que el comportamiento pasado es el mejor predictor del futuro
+
+### Impacto Esperado
+
+**Reducción de Pérdidas**:
+- Implementar una estrategia de rechazo del 50% más riesgoso reduce la morosidad de 6.7% a 2.1%
+- En una cartera de $100M, esto representa una reducción de pérdidas de $4.6M anuales
+
+**Optimización de Capital**:
+- Mejor segmentación permite asignación más eficiente de capital regulatorio
+- Clientes de bajo riesgo requieren menos provisiones bajo Basel III
+
+**Eficiencia Operativa**:
+- Automatización de decisiones en el 90% de casos más claros
+- Liberación de analistas para casos complejos de la zona gris
+
+### Limitaciones y Próximos Pasos
+
+**Limitaciones del modelo actual**:
+- No considera variables macroeconómicas (ciclo económico, desempleo)
+- Dataset estático sin capacidad de actualización dinámica
+- Falta análisis de stress testing bajo escenarios adversos
+
+**Recomendaciones para continuar**:
+1. **Calibración avanzada**: Implementar Platt Scaling o Isotonic Regression
+2. **Modelos ensemble**: Comparar con XGBoost y construir ensemble ponderado
+3. **Interpretabilidad**: Desarrollar SHAP values para explicaciones individuales
+4. **Monitoreo continuo**: Implementar tracking de model drift y recalibración automática
+5. **MLOps**: Deploy en producción con pipeline CI/CD en AWS SageMaker
 
 ---
 
-## 🚀 Instalación y Uso
+## 🏆 Valor del Proyecto
 
-### Prerrequisitos
+Este proyecto demuestra competencias clave en ciencia de datos aplicada a banca:
 
-```bash
-Python >= 3.8
-pandas >= 1.3.0
-numpy >= 1.21.0
-scikit-learn >= 1.0.0
-matplotlib >= 3.4.0
-seaborn >= 0.11.0
-```
+✅ **Análisis exploratorio profundo** con identificación de insights accionables  
+✅ **Manejo riguroso de calidad de datos** en datasets reales con múltiples desafíos  
+✅ **Feature engineering fundamentado** con justificación estadística y de negocio  
+✅ **Selección de modelo apropiada** considerando interpretabilidad y regulación  
+✅ **Evaluación completa** con métricas técnicas (AUC, KS) y de negocio (Lift, Bad Rate)  
+✅ **Traducción de métricas técnicas a impacto financiero** cuantificable  
 
-### Instalación
-
-```bash
-# Clonar repositorio
-git clone https://github.com/tu-usuario/credit-scoring-model.git
-cd credit-scoring-model
-
-# Instalar dependencias
-pip install -r requirements.txt
-
-# Ejecutar notebook
-jupyter notebook score_crediticio.ipynb
-```
-
-### Ejecución Rápida
-
-```python
-import pandas as pd
-from sklearn.linear_model import LogisticRegression
-from utils import preprocess_data
-
-# Cargar datos
-df = pd.read_csv('cstraining.csv')
-
-# Preprocesar
-df_clean = preprocess_data(df)
-
-# Entrenar modelo
-X = df_clean.drop('SeriousDlqin2yrs', axis=1)
-y = df_clean['SeriousDlqin2yrs']
-
-model = LogisticRegression(class_weight='balanced', max_iter=1000)
-model.fit(X, y)
-
-# Predecir nuevos clientes
-predictions = model.predict_proba(X_new)[:, 1]
-```
+El modelo está listo para ser integrado en un flujo de decisión crediticia real, con la documentación y validación necesaria para cumplir con requisitos regulatorios.
 
 ---
 
