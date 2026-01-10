@@ -1,0 +1,9 @@
+Variable Name,Role,Type,Description,Units,Missing Values
+InvoiceNo,ID,Categorical,"Un número entero de 6 dígitos asignado de forma única a cada transacción. Si este código empieza por la letra «c», indica una cancelación.",,no
+StockCode,ID,Categorical,un número entero de 5 dígitos asignado de forma única a cada producto distinto,,no
+Description,Feature,Categorical,nombre de producto,,no
+Quantity,Feature,Integer,las cantidades de cada producto (artículo) por transacción,,no
+InvoiceDate,Feature,Date,el día y la hora en que se generó cada transacción,,no
+UnitPrice,Feature,Continuous,precio del producto por unidad,sterling,no
+CustomerID,Feature,Categorical,un número entero de 5 dígitos asignado exclusivamente a cada cliente,,no
+Country,Feature,Categorical,el nombre del país donde reside cada cliente,,no
