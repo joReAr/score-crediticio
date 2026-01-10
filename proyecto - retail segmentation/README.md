@@ -155,6 +155,8 @@ rfm["Puntuacion_RFM"] = rfm[["R","F","M"]].astype(int).sum(axis=1)
 # kmeans = KMeans(n_clusters=2, random_state=42).fit(X)
 # rfm["Cluster"] = kmeans.labels_
 
+```
+
 ---
 
 **Jose Antonio Enmanuel Reyes Arcos** - *Jr. Data Scientist & Jr. ML Engineer*
