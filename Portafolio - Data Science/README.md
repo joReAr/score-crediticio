@@ -127,7 +127,7 @@ LogisticRegression(
 ### Desempeño Predictivo
 
 <div align="center">
-  <img src="images/roc_curves.png" alt="Curvas ROC" width="100%"/>
+  <img src="images/roc_curve.png" alt="Curvas ROC" width="100%"/>
   <p><i>Curvas ROC para conjuntos de entrenamiento y validación. AUC de 0.80 indica buen poder discriminatorio con estabilidad entre train/test (sin overfitting).</i></p>
 </div>
 
@@ -277,3 +277,12 @@ credit-scoring-model/
 - **KS Statistic**: Máxima separación entre distribuciones de buenos y malos
 - **Lift**: Mejora en detección vs selección aleatoria
 - **Brier Score**: Medida de calibración probabilística
+
+---
+
+**Jose Antonio Enmanuel Reyes Arcos** - *Jr. Data Scientist & Jr. ML Engineer*
+
+Especializado en modelamiento de riesgo crediticio, machine learning aplicado a banca y MLOps.
+
+- LinkedIn: www.linkedin.com/in/josereyes98
+- Email: j.reyes.arcos98@gmail.com
