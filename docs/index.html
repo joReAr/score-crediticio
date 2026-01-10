@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Portafolio — Data Science</title>
+    <meta name="description"
+        content="Machine Learning aplicado a banca: credit scoring (PD) y segmentación de clientes (RFM + clustering)." />
+
+    <style>
+        :root {
+            --bg: #0b1220;
+            --card: rgba(255, 255, 255, .06);
+            --card2: rgba(255, 255, 255, .08);
+            --text: rgba(255, 255, 255, .92);
+            --muted: rgba(255, 255, 255, .70);
+            --border: rgba(255, 255, 255, .12);
+            --accent: #6ea8fe;
+            --accent2: #7ee787;
+            --shadow: 0 16px 40px rgba(0, 0, 0, .35);
+            --radius: 18px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+            background: radial-gradient(1200px 600px at 20% 0%, rgba(110, 168, 254, .20), transparent 60%),
+                radial-gradient(900px 500px at 90% 10%, rgba(126, 231, 135, .16), transparent 55%),
+                var(--bg);
+            color: var(--text);
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .container {
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 44px 18px 60px;
+        }
+
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 18px;
+            flex-wrap: wrap;
+            margin-bottom: 26px;
+        }
+
+        .badge {
+            display: inline-flex;
+            gap: 8px;
+            align-items: center;
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, .04);
+            border-radius: 999px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        h1 {
+            margin: 10px 0 10px;
+            font-size: clamp(30px, 4vw, 44px);
+            letter-spacing: -0.02em;
+            line-height: 1.05;
+        }
+
+        .subtitle {
+            margin: 0;
+            color: var(--muted);
+            max-width: 62ch;
+            line-height: 1.5;
+            font-size: 16px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+            margin-top: 22px;
+        }
+
+        .card {
+            padding: 18px;
+            border: 1px solid var(--border);
+            background: linear-gradient(180deg, var(--card2), var(--card));
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            transition: transform .15s ease, border-color .15s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(255, 255, 255, .22);
+        }
+
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--muted);
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, .04);
+            border-radius: 999px;
+            padding: 7px 10px;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 0 6px rgba(110, 168, 254, .12);
+        }
+
+        .dot.green {
+            background: var(--accent2);
+            box-shadow: 0 0 0 6px rgba(126, 231, 135, .10);
+        }
+
+        .card h2 {
+            margin: 12px 0 8px;
+            font-size: 18px;
+            letter-spacing: -0.01em;
+        }
+
+        .card p {
+            margin: 0 0 12px;
+            color: var(--muted);
+            line-height: 1.5;
+            font-size: 14px;
+        }
+
+        ul {
+            margin: 0 0 14px 18px;
+            padding: 0;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, .06);
+            color: var(--text);
+            font-size: 14px;
+        }
+
+        .btn.primary {
+            border-color: rgba(110, 168, 254, .30);
+            background: rgba(110, 168, 254, .14);
+        }
+
+        .footer {
+            margin-top: 26px;
+            padding-top: 18px;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        code {
+            padding: 2px 6px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, .06);
+            border: 1px solid rgba(255, 255, 255, .08);
+            color: rgba(255, 255, 255, .86);
+        }
+    </style>
+</head>
+
+<body>
+    <main class="container">
+
+        <section class="top">
+            <div>
+                <span class="badge">🧠 Data Science · Banca · ML</span>
+                <h1>Portafolio — Data Science</h1>
+                <p class="subtitle">
+                    Dos proyectos aplicados a decisiones bancarias: <b>score crediticio (PD)</b> y <b>segmentación de
+                        clientes (RFM)</b>.
+                    Cada proyecto incluye notebooks, análisis y resultados listos para comunicar a negocio.
+                </p>
+            </div>
+
+            <div class="badge">
+                <span>Stack:</span>
+                <span><code>Python</code></span>
+                <span><code>Pandas</code></span>
+                <span><code>scikit-learn</code></span>
+            </div>
+        </section>
+
+        <section class="grid">
+
+            <!-- SCORE CREDITICIO -->
+            <article class="card">
+                <span class="chip"><span class="dot"></span> Riesgo crediticio</span>
+                <h2>Score Crediticio (PD)</h2>
+                <p>
+                    Modelo de clasificación para estimar <b>probabilidad de incumplimiento</b> y definir reglas de
+                    <b>aprobación/rechazo</b> mediante umbrales (operativos y/o por costo).
+                </p>
+                <ul>
+                    <li>Preprocesamiento y EDA</li>
+                    <li>Entrenamiento + evaluación (ROC-AUC, etc.)</li>
+                    <li>Selección de umbral y lectura bancaria del trade-off</li>
+                </ul>
+                <div class="actions">
+                    <a class="btn primary"
+                        href="https://github.com/joReAr/Portafolio---Data-science/tree/main/proyecto%20-%20score%20crediticio">Abrir
+                        carpeta</a>
+                    <a class="btn"
+                        href="https://github.com/joReAr/Portafolio---Data-science/blob/main/proyecto%20-%20score%20crediticio/README.md">Resumen</a>
+                </div>
+            </article>
+
+            <!-- SEGMENTACIÓN RFM -->
+            <article class="card">
+                <span class="chip"><span class="dot green"></span> Clientes & growth</span>
+                <h2>Segmentación + RFM</h2>
+                <p>
+                    Segmentación de clientes con <b>RFM</b> (Recency, Frequency, Monetary) + clustering para identificar
+                    perfiles de valor y activar campañas (retención / reactivación).
+                </p>
+                <ul>
+                    <li>Construcción de variables RFM</li>
+                    <li>Normalización y clustering (K-Means)</li>
+                    <li>Perfilado de segmentos e insights accionables</li>
+                </ul>
+                <div class="actions">
+                    <a class="btn primary"
+                        href="https://github.com/joReAr/Portafolio---Data-science/tree/main/proyecto%20-%20retail%20segmentation">Abrir
+                        carpeta</a>
+                    <a class="btn"
+                        href="https://github.com/joReAr/Portafolio---Data-science/blob/main/proyecto%20-%20retail%20segmentation/README.md">README</a>
+                </div>
+            </article>
+
+        </section>
+
+        <section class="footer">
+            <span>📌 Repositorio: Portafolio de proyectos (hub)</span>
+            <span>Última actualización: <span id="date"></span></span>
+        </section>
+
+    </main>
+
+    <script>
+        // Fecha simple (solo para que se vea vivo)
+        const d = new Date();
+        document.getElementById("date").textContent =
+            d.toLocaleDateString("es-ES", { year: "numeric", month: "long" });
+    </script>
+</body>
+
+</html>
